@@ -1,0 +1,7 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { withBase } from '../lib/urls';
+---
+<SiteLayout title="Tape not found — This is Leo." reader noindex>
+  <main class="missing-tape paper" id="article-body"><p class="mono">NO SIGNAL / TAPE NOT FOUND</p><h1>這一卷，<br />不在架上。</h1><p>這個文章連結可能有誤，回收藏架重新挑一卷吧。</p><a class="text-link mono" href={`${withBase()}#library`}>⏏ BACK TO THE LIBRARY</a></main>
+</SiteLayout>

@@ -1,0 +1,12 @@
+---
+import Cassette from './Cassette.astro';
+import { readingMinutes, type Post } from '../lib/posts';
+import { withBase } from '../lib/urls';
+interface Props { post: Post; }
+const { post } = Astro.props;
+const draft = post.data.status === 'draft';
+---
+<a class="tape-card" data-channel={post.data.channel} data-slug={post.id} href={withBase(`articles/${post.id}/`)} aria-label={`閱讀：${post.data.title}${draft ? '（草稿）' : post.data.demo ? '（示範文章）' : ''}`}>
+  <span class="tape-stage"><Cassette post={post} /><span class="tape-pull mono" aria-hidden="true">PULL TO PLAY ↗</span></span>
+  <span class="tape-details"><span class="tape-meta mono"><span>NO. {post.data.number} / {String(readingMinutes(post)).padStart(2, '0')} MIN READ</span>{(draft || post.data.demo) && <span class="demo-label">{draft ? 'DRAFT' : 'DEMO TAPE'}</span>}</span><span class="tape-excerpt" lang="zh-Hant">{post.data.excerpt}</span></span>
+</a>

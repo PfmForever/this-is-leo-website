@@ -1,0 +1,6 @@
+---
+import { imageURL } from '../lib/urls';
+interface Props { src: string; alt?: string; title?: string; }
+const { src, alt = '', title } = Astro.props;
+---
+<img src={imageURL(src)} alt={alt} title={title} loading="lazy" decoding="async" />

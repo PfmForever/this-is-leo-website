@@ -1,0 +1,61 @@
+---
+import { render } from 'astro:content';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Cassette from '../../components/Cassette.astro';
+import TapeCard from '../../components/TapeCard.astro';
+import { getVisiblePosts, readingMinutes, channelNames, type Post } from '../../lib/posts';
+import { withBase, imageURL } from '../../lib/urls';
+
+export async function getStaticPaths() {
+  const posts = await getVisiblePosts();
+  return posts.map(post => ({ params: { slug: post.id }, props: { post, posts } }));
+}
+interface Props { post: Post; posts: Post[]; }
+const { post, posts } = Astro.props;
+const { Content, headings } = await render(post);
+const toc = headings.filter(heading => heading.depth === 2);
+const related = posts.find(item => item.data.channel === post.data.channel && item.id !== post.id) || posts.find(item => item.id !== post.id);
+const date = post.data.date.toISOString().slice(0, 10);
+const minutes = readingMinutes(post);
+const libraryURL = `${withBase()}#library`;
+const draft = post.data.status === 'draft';
+---
+<SiteLayout title={`${post.data.title} — This is Leo.`} description={post.data.excerpt} reader noindex={post.data.demo || draft} channel={post.data.channel}>
+  <div class="reader-transport">
+    <a class="eject-link" id="eject-link" href={libraryURL}><span aria-hidden="true">⏏</span> EJECT <span class="eject-caption">/ BACK TO LIBRARY</span></a>
+    <span class="now-playing"><i class="record-dot" aria-hidden="true"></i><span>NOW PLAYING — VOL. {post.data.number}</span></span>
+    <span class="reader-side">SIDE B <span aria-hidden="true">▰▰▰</span></span>
+    <div class="reading-progress" aria-hidden="true"><span id="reading-progress"></span></div>
+  </div>
+  <main id="article-main">
+    <article id="article">
+      <header class="article-cover paper">
+        <div class="article-cover-inner">
+          <div class="article-cover-copy">
+            <div class="article-eyebrow mono"><span>{channelNames[post.data.channel]} / FIELD NOTES</span><span>NO. {post.data.number}</span>{(draft || post.data.demo) && <span class="demo-label">{draft ? 'DRAFT / 本機草稿' : 'DEMO TAPE / 示範文章'}</span>}</div>
+            <h1 id="article-title" tabindex="-1">{post.data.title}</h1>
+            <p class="article-subtitle mono">{post.data.subtitle}</p>
+            <p class="article-deck">{post.data.excerpt}</p>
+            <div class="article-byline"><span class="author-mark" aria-hidden="true">L.</span><span><strong>LEO'S VIDEO LIBRARY</strong><span class="mono"><time datetime={date}>{date.replaceAll('-', '.')}</time><span>·</span><span>{minutes} MIN READ</span></span></span></div>
+          </div>
+          <div class="article-jacket" aria-hidden="true"><span class="jacket-caption mono">SELECTED FROM THE ARCHIVE</span><div id="article-cassette"><Cassette post={post} /></div><span class="jacket-footnote mono">A LITTLE STORY. SAFELY ON TAPE.</span></div>
+        </div>
+        <div class="article-cover-bottom mono"><span>PLAY ▶ <span>00:{String(minutes).padStart(2, '0')}:00</span></span><span>SCROLL TO READ ↓</span><span>HI-FI / PERSONAL RECORDING</span></div>
+      </header>
+      <div class="article-reading paper">
+        <div class="reading-layout">
+          <aside class="article-sidebar">{toc.length > 0 && <nav aria-label="文章目錄"><p class="mono">ON THIS TAPE</p><ol id="article-toc">{toc.map((heading, index) => <li><a href={`#${heading.slug}`}><span class="mono">{String(index + 1).padStart(2, '0')}</span>{heading.text}</a></li>)}</ol></nav>}<div class="sidebar-note mono">RECORDED THOUGHTS.<br />UNLIMITED REPLAYS.<span class="sidebar-format">VHS</span></div></aside>
+          <div class="article-body" id="article-body">
+            {draft && <p class="demo-notice">本機草稿預覽。這篇文章不會出現在正式建置中。</p>}
+            {post.data.demo && <p class="demo-notice">這是一篇版型示範文章，用來預覽收藏與閱讀體驗。</p>}
+            {post.data.cover && <figure class="article-image"><img src={imageURL(post.data.cover)} alt={post.data.coverAlt} /></figure>}
+            <div id="article-sections"><Content /></div>
+            <div class="article-end"><span class="end-square" aria-hidden="true"></span><span class="mono">END OF TAPE</span><span>謝謝你，看到這裡。</span></div>
+          </div>
+        </div>
+      </div>
+      <section class="next-tape-section" aria-labelledby="next-tape-heading"><div class="next-tape-copy"><p class="kicker">THERE'S MORE ON THE SHELF.</p><h2 id="next-tape-heading">One more <em>tape?</em></h2><a class="return-library mono" id="return-library" href={libraryURL}>⏏ RETURN TO THE LIBRARY</a></div>{related && <div id="next-tape"><TapeCard post={related} /></div>}</section>
+    </article>
+  </main>
+  <script src="../../scripts/article.js"></script>
+</SiteLayout>

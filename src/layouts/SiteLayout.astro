@@ -1,0 +1,39 @@
+---
+import homepage from '../../content/site/homepage.json';
+import { withBase } from '../lib/urls';
+interface Props { title?: string; description?: string; reader?: boolean; noindex?: boolean; channel?: string; }
+const { title = homepage.title, description = homepage.description, reader = false, noindex = false, channel } = Astro.props;
+const home = withBase();
+---
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#171714" />
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <title>{title}</title>
+    {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={reader ? 'article' : 'website'} />
+    <link rel="stylesheet" href={withBase('styles.css')} />
+    {reader && <link rel="stylesheet" href={withBase('article.css')} />}
+    <slot name="head" />
+  </head>
+  <body class:list={{ 'reader-page': reader }} data-channel={channel}>
+    <slot name="intro" />
+    <a class="skip" href={reader ? '#article-body' : '#about'}>{reader ? 'Skip to article' : 'Skip to content'}</a>
+    <header class="masthead" id="top">
+      <a class="brand" href={reader ? `${home}#library` : '#top'} aria-label={reader ? 'Leo, video library' : 'Leo, home'}>LEO<span>®</span></a>
+      <span class="station-id">INDEPENDENT PERSONAL BROADCAST</span>
+      <nav aria-label="Main navigation">
+        <a href={reader ? `${home}#about` : '#about'}>ABOUT</a>
+        {reader ? <a class="reader-library-link" href={`${home}#library`}>VIDEO LIBRARY ↗</a> : <><a href="#things">THE CHANNELS</a><a href="#contact">STAY TUNED ↗</a></>}
+      </nav>
+    </header>
+    <slot />
+    <footer class="mono"><span>© <span id="year">{new Date().getFullYear()}</span> LEO</span><span>A PERSONAL BROADCAST · MADE WITH A LITTLE STATIC</span>{reader ? <a href="#top">REWIND TO TOP ↑</a> : <span id="footer-side">END OF SIDE A ■</span>}</footer>
+  </body>
+</html>

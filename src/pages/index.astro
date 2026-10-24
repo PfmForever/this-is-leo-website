@@ -1,0 +1,91 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import TapeCard from '../components/TapeCard.astro';
+import { getVisiblePosts } from '../lib/posts';
+import { withBase } from '../lib/urls';
+import home from '../../content/site/homepage.json';
+const posts = await getVisiblePosts();
+const channelCaptions = {
+  all: ['CH 00 — THE WHOLE PICTURE', home.heroCaption],
+  code: ['CH 01 — CODE', home.codeTagline],
+  camera: ['CH 02 — CAMERA', home.cameraTagline],
+  drums: ['CH 03 — DRUMS', home.drumsTagline],
+};
+---
+<SiteLayout>
+<link slot="head" rel="preload" as="image" href={withBase('This%20is%20Leo.png')} />
+<dialog slot="intro" class="intro-screen" id="intro-screen" aria-labelledby="intro-title" aria-describedby="intro-description">
+    <div class="intro-content">
+      <div class="intro-top"><span>AV 1</span><span>STEREO / SP</span></div>
+      <div class="intro-center">
+        <p id="intro-title">THIS IS LEO.</p>
+        <button id="intro-play" type="button" aria-label="Play intro and enter the website" autofocus><span class="play-triangle" aria-hidden="true"></span></button>
+        <p id="intro-description">PRESS PLAY</p>
+      </div>
+      <div class="intro-bottom"><span>STOP ■</span><span>00:00:00</span></div>
+    </div>
+    <div class="crt-beam" aria-hidden="true"></div>
+  </dialog>
+<main>
+    <section class="hero" aria-label="This is Leo, a personal broadcast" data-channel="all" data-channels={JSON.stringify(channelCaptions)}>
+      <div class="hero-image" aria-hidden="true"></div>
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="vhs-layer scanlines" aria-hidden="true"></div>
+      <div class="vhs-layer noise" aria-hidden="true"></div>
+      <div class="vhs-layer tracking" aria-hidden="true"></div>
+      <div class="screen-top mono"><span><span class="record-dot"></span> LEO TV</span><span id="screen-channel">CH 00 — THE WHOLE PICTURE</span><span class="screen-format">STEREO / SP</span></div>
+      <div class="title-wrap">
+        <p class="eyebrow">{home.eyebrow}</p>
+        <h1><img class="hero-logo" src={withBase("This%20is%20Leo.png")} alt="This is Leo — code, drums and photography" width="1672" height="941" fetchpriority="high" /></h1>
+        <p class="hero-caption" id="hero-caption">{home.heroCaption}</p>
+      </div>
+      <div class="screen-bottom mono"><span><span id="play-status">PLAY ▶</span> <span id="tape-time">00:00:00</span></span><a href="#about">THERE'S MORE ON THIS TAPE <span>↓</span></a></div>
+    </section>
+    <div class="deck-controls" id="deck-controls">
+      <div class="transport"><button id="play-toggle" type="button" aria-label="Pause tape animation" aria-pressed="false">Ⅱ <span>PAUSE</span></button></div>
+      <div class="tape-label"><span id="deck-side">SIDE A</span> <span class="deck-caption" id="deck-caption">A WORK IN PROGRESS, ALWAYS.</span></div>
+      <button class="library-toggle" id="library-toggle" type="button" aria-pressed="false" aria-controls="personal-sections library"><span class="library-icon" aria-hidden="true"></span><span>VIDEO LIBRARY</span><span class="toggle-indicator" aria-hidden="true">↗</span></button>
+      <button id="signal-toggle" type="button" aria-pressed="true"><span class="signal-led"></span><span id="signal-label">VHS FX ON</span></button>
+    </div>
+    <div id="personal-sections">
+    <section class="about paper" id="about">
+      <div class="section-heading mono"><span>01 / THE PERSON BEHIND THE TAPE</span><span>NOT A COMMERCIAL. JUST ME.</span></div>
+      <div class="about-grid">
+        <div class="about-content"><p class="kicker">{home.aboutKicker}</p><h2>{home.aboutTitleFirst}<br />{home.aboutTitleSecond} <em>{home.aboutTitleEmphasis}</em></h2>{home.aboutParagraphs.map(paragraph => <p>{paragraph}</p>)}<a class="text-link mono" href="#things">GET TO KNOW THE CHANNELS <span>↗</span></a></div>
+        <div class="tape-sleeve"><div class="sleeve-top mono"><span>THE PERSONAL COLLECTION</span><span>VOL. 01</span></div><div class="sleeve-photo" role="img" aria-label="Leo's laptop, drumsticks, and Fujifilm camera on a wooden desk"><span class="photo-note">The usual suspects.</span></div><div class="sleeve-bottom"><strong>OFF THE CLOCK.<br>ON THE RECORD.</strong><span class="mono">CODE / CAMERA / DRUMS<br>ONE PERSON. THREE FREQUENCIES.</span></div><span class="sticker">100%<br><small>LEO</small></span></div>
+      </div>
+    </section>
+    <section class="things" id="things">
+      <div class="section-heading mono"><span>02 / WHAT'S ON THE TAPE</span><span>SELECT A FREQUENCY ↓</span></div>
+      <div class="things-title"><h2>{home.channelsTitleFirst}<br /><em>{home.channelsTitleEmphasis}</em></h2><p class="preserve-lines">{home.channelsIntro}</p></div>
+      <div class="channels">
+        <button class="channel" type="button" data-select-channel="code"><span class="channel-id">01 <small>CH</small></span><span class="channel-thumb thumb-code" aria-hidden="true"></span><span class="channel-name">CODE<small>{home.codeTagline}</small></span><span class="channel-description">{home.codeDescription}</span><span class="channel-arrow" aria-hidden="true">↗</span></button>
+        <button class="channel" type="button" data-select-channel="camera"><span class="channel-id">02 <small>CH</small></span><span class="channel-thumb thumb-camera" aria-hidden="true"></span><span class="channel-name">CAMERA<small>{home.cameraTagline}</small></span><span class="channel-description">{home.cameraDescription}</span><span class="channel-arrow" aria-hidden="true">↗</span></button>
+        <button class="channel" type="button" data-select-channel="drums"><span class="channel-id">03 <small>CH</small></span><span class="channel-thumb thumb-drums" aria-hidden="true"></span><span class="channel-name">DRUMS<small>{home.drumsTagline}</small></span><span class="channel-description">{home.drumsDescription}</span><span class="channel-arrow" aria-hidden="true">↗</span></button>
+      </div><p class="channel-hint mono">↖ PICK A CHANNEL TO RETUNE THE PICTURE.</p><p class="sr-only" id="channel-announcement" aria-live="polite"></p>
+    </section>
+    <section class="contact" id="contact"><div class="mono end-label">03 / TO BE CONTINUED</div><p class="kicker">{home.contactKicker}</p><h2>{home.contactTitle} <em>{home.contactEmphasis}</em><span>✳</span></h2><div class="contact-bottom"><p class="preserve-lines">{home.contactIntro}</p><a href="#top" class="rewind-link mono" id="rewind">LET'S TAKE IT FROM THE TOP ↶</a></div></section>
+    </div>
+    <section class="library paper" id="library" aria-labelledby="library-title" hidden>
+      <div class="section-heading mono"><span>SIDE B / THE PERSONAL VIDEO LIBRARY</span><span>PLEASE REWIND AFTER READING.</span></div>
+      <div class="library-heading">
+        <div><p class="kicker">{home.libraryKicker}</p><h2 id="library-title">{home.libraryTitle} <em>{home.libraryEmphasis}</em></h2><p class="library-intro preserve-lines" lang="zh-Hant">{home.libraryIntro}</p></div>
+        <div class="library-stamp" aria-hidden="true"><span>LEO'S PERSONAL</span><strong>VIDEO<br>CLUB</strong><span>EST. 2026 · VOL. 01</span></div>
+      </div>
+      <div class="library-toolbar">
+        <div class="library-filters" role="group" aria-label="Filter articles by channel">
+          <button type="button" data-filter="all" aria-pressed="true">ALL TAPES <span>{String(posts.length).padStart(2, "0")}</span></button>
+          <button type="button" data-filter="code" aria-pressed="false"><i class="category-dot" data-channel="code" aria-hidden="true"></i>CODE</button>
+          <button type="button" data-filter="camera" aria-pressed="false"><i class="category-dot" data-channel="camera" aria-hidden="true"></i>CAMERA</button>
+          <button type="button" data-filter="drums" aria-pressed="false"><i class="category-dot" data-channel="drums" aria-hidden="true"></i>DRUMS</button>
+        </div>
+        <span class="library-count mono" id="library-count" role="status">{String(posts.length).padStart(2, "0")} TAPES ON THE SHELF</span>
+      </div>
+      <div class="tape-grid" id="tape-grid">{posts.map(post => <TapeCard post={post} />)}</div><p class="library-empty" id="library-empty" hidden>這個分類還沒有錄影帶，先看看其他分類吧。</p>
+      <noscript><style is:global>#library[hidden]{display:block!important}.library-filters,.library-toggle,#back-to-personal{display:none!important}</style></noscript>
+      <div class="library-bottom mono"><span>↑ PICK A TAPE. PRESS PLAY.</span><span lang="zh-Hant">{posts.some(post => post.data.demo) ? "標有 DEMO 的錄影帶為示範文章" : "把值得記住的片刻，好好收藏。"}</span><button type="button" id="back-to-personal">BACK TO SIDE A ↶</button></div>
+    </section>
+  </main>
+<script src="../scripts/home.js"></script>
+<script src="../scripts/library.js"></script>
+</SiteLayout>

@@ -1,0 +1,16 @@
+---
+import { channelNames, type Post } from '../lib/posts';
+interface Props { post: Post; }
+const { data: post } = Astro.props.post;
+---
+<span class="cassette" data-channel={post.channel}>
+  <span class="tape-edge"><span>LEO VIDEO CLUB</span><span>VHS · E-{post.number}</span></span>
+  <span class="cassette-label">
+    <span class="label-category"><span>{channelNames[post.channel]}</span><span>VOL. {post.number}</span></span>
+    <span class="label-title" lang="zh-Hant">{post.title}</span>
+    <span class="label-bottom"><span>{post.subtitle}</span><span>SIDE B</span></span>
+  </span>
+  <span class="tape-mechanism" aria-hidden="true"><span class="reel reel-left"></span><span class="tape-window"><span>HI-FI STEREO</span><span class="window-lines"></span></span><span class="reel reel-right"></span></span>
+  <span class="cassette-bottom"><span class="tape-format">VHS</span><span>PERSONAL ARCHIVE</span><span>SP <b>▶</b></span></span>
+  <i class="tape-screw screw-one" aria-hidden="true"></i><i class="tape-screw screw-two" aria-hidden="true"></i>
+</span>
